@@ -4,7 +4,7 @@ use gtk::Application;
 
 pub fn run() -> i32 {
     let app = Application::builder()
-        .application_id("app.search-browser.Search")
+        .application_id("app.vane.Browser")
         .build();
 
     app.connect_activate(|app| {

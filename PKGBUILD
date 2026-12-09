@@ -1,8 +1,8 @@
 # Maintainer: kuri
-pkgname=search-browser-git
+pkgname=vane-browser-git
 pkgver=r1.0
 pkgrel=1
-pkgdesc="A small, fast WebKitGTK browser (Arch port of Office Commun Search)"
+pkgdesc="Vane - a minimal, portable WebKitGTK browser for Arch Linux"
 arch=('x86_64')
 url="https://github.com/kingslashrelo/Search_my_ver"
 license=('GPL-3.0-or-later')
@@ -22,6 +22,6 @@ build() {
 
 package() {
   cd "$startdir"
-  install -Dm755 target/release/search-browser "$pkgdir/usr/bin/search-browser"
+  install -Dm755 target/release/vane "$pkgdir/usr/bin/vane"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

@@ -1,8 +1,8 @@
 [package]
-name = "search-browser"
+name = "vane"
 version = "0.1.0"
 edition = "2024"
-description = "A small, fast WebKit browser for Linux (Arch port of Office Commun's Search)"
+description = "Van: a minimal, portable, low-footprint WebKitGTK browser for Arch Linux"
 license = "GPL-3.0-or-later"
 
 [dependencies]

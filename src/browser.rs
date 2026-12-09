@@ -35,7 +35,7 @@ impl Browser {
 
         let window = ApplicationWindow::builder()
             .application(app)
-            .title("Search")
+            .title("Vane")
             .default_width(1180)
             .default_height(780)
             .build();
@@ -440,9 +440,9 @@ impl Browser {
     fn update_window_title(&self) {
         if let Some(tab) = self.active_tab() {
             let t = tab.title.borrow();
-            self.window.set_title(&format!("{} — Search", t));
+            self.window.set_title(&format!("{} — Vane", t));
         } else {
-            self.window.set_title("Search");
+            self.window.set_title("Vane");
         }
     }
 
