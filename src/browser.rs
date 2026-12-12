@@ -56,6 +56,7 @@ impl Browser {
         let address = Entry::new();
         address.set_hexpand(true);
         address.set_placeholder_text(Some("Type a URL or search…"));
+        address.set_activates_default(false);
 
         toolbar.pack_start(&back, false, false, 0);
         toolbar.pack_start(&fwd, false, false, 0);
@@ -76,10 +77,14 @@ impl Browser {
         sidebar.set_margin_bottom(6);
         let tabs_label = Label::new(Some("Tabs"));
         tabs_label.set_halign(Align::Start);
+        tabs_label.set_margin_start(4);
+        tabs_label.set_margin_top(4);
+        tabs_label.set_margin_bottom(4);
         let tab_scroll = ScrolledWindow::builder()
             .hscrollbar_policy(PolicyType::Never)
             .vscrollbar_policy(PolicyType::Automatic)
             .vexpand(true)
+            .min_content_width(180)
             .build();
         let tab_list = ListBox::new();
         tab_list.set_selection_mode(gtk::SelectionMode::Single);
@@ -98,6 +103,7 @@ impl Browser {
         let stack = Stack::new();
         stack.set_hexpand(true);
         stack.set_vexpand(true);
+        stack.set_transition_type(gtk::StackTransitionType::Crossfade);
 
         paned.pack1(&sidebar, false, false);
         paned.pack2(&stack, true, false);
@@ -107,7 +113,9 @@ impl Browser {
         status.set_margin_start(8);
         status.set_margin_end(8);
         status.set_margin_bottom(6);
+        status.set_margin_top(4);
         status.set_ellipsize(gdk::pango::EllipsizeMode::End);
+        status.set_selectable(false);
 
         root.pack_start(&toolbar, false, false, 0);
         root.pack_start(&paned, true, true, 0);
@@ -272,6 +280,7 @@ impl Browser {
         self.tab_list.show_all();
 
         self.attach_tab_signals(&tab);
+        widget.show_all();
         self.tabs.borrow_mut().push(tab.clone());
 
         if switch {
@@ -280,6 +289,13 @@ impl Browser {
         if url != "about:blank" {
             tab.load(url);
         } else {
+            let html = r#"<html><head><meta charset='utf-8'><style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#111;color:#eaeaea;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.box{max-width:560px;padding:32px}h1{margin:0 0 8px;font-size:40px;font-weight:600}p{color:#aaa;line-height:1.5}
+.k{margin-top:18px;font-size:13px;color:#888}code{background:#222;padding:2px 6px;border-radius:4px;color:#ddd}
+</style></head><body><div class='box'><h1>Vane</h1><p>A minimal, portable browser. Type a URL or search in the address bar.</p>
+<div class='k'><code>Ctrl+L</code> address · <code>Ctrl+T</code> new tab · <code>Ctrl+Shift+N</code> private tab</div></div></body></html>"#;
+            tab.webview.load_html(html, Some("about:blank"));
             self.address.set_text("");
         }
         self.update_window_title();
@@ -290,6 +306,12 @@ impl Browser {
         let tab_id = tab.id;
         tab.webview.connect_load_changed(move |wv, ev| {
             b.on_load_changed(tab_id, wv, ev);
+        });
+
+        let b = self.clone();
+        tab.webview.connect_load_failed(move |_, _, uri, err| {
+            b.status.set_text(&format!("Failed to load {} ({})", uri, err));
+            true
         });
 
         let b = self.clone();

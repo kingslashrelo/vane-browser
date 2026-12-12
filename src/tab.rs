@@ -1,5 +1,6 @@
 use gtk::glib;
-use webkit2gtk::{SettingsExt, WebContext, WebView, WebViewExt, HardwareAccelerationPolicy};
+use gtk::prelude::WidgetExt;
+use webkit2gtk::{HardwareAccelerationPolicy, SettingsExt, WebContext, WebView, WebViewExt};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -20,15 +21,19 @@ impl Tab {
         } else {
             WebView::with_context(context)
         };
-        if let Some(settings) = webview.settings() {
+        if let Some(settings) = WebViewExt::settings(&webview) {
             settings.set_enable_developer_extras(true);
             settings.set_enable_smooth_scrolling(true);
             settings.set_enable_back_forward_navigation_gestures(true);
             settings.set_javascript_can_open_windows_automatically(false);
             settings.set_enable_media_stream(true);
             settings.set_enable_mediasource(true);
+            settings.set_enable_html5_database(true);
+            settings.set_enable_html5_local_storage(true);
             settings.set_hardware_acceleration_policy(HardwareAccelerationPolicy::Always);
         }
+        webview.set_vexpand(true);
+        webview.set_hexpand(true);
         let title = Rc::new(RefCell::new("New Tab".to_string()));
         let url = Rc::new(RefCell::new("about:blank".to_string()));
 
@@ -54,6 +59,11 @@ impl Tab {
 
     pub fn load(&self, input: &str) {
         let target = normalize_input(input);
+        if target == "about:blank" {
+            let html = "<html><body style='margin:0;background:#111;color:#eee;font-family:system-ui'></body></html>";
+            self.webview.load_html(html, Some("about:blank"));
+            return;
+        }
         self.webview.load_uri(&target);
     }
 }
